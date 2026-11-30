@@ -175,7 +175,7 @@ in
 
       ${lib.optionalString cfg.enableClaudeAuth ''
         export PATH="${llm-agents.claude-code}/bin:$PATH"
-        claude auth status || claude auth login || exit 1
+        (claude auth status > /dev/null) || claude auth login || exit 1
       ''}
 
       export PATH="${rig.toolRoot}/bin:$PATH"
