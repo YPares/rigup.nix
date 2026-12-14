@@ -154,17 +154,27 @@ let
       }
     );
 
+  # Templater used by renderMinijinja. It is imported directly from this flake
+  # (instead of going through flake.packages) to avoid a circular dependency
+  # when the flake's rigs are evaluated.
+  minijinjaTemplater = import ../packages/minijinja-templater { inherit pkgs; };
+
   # Render a minijinja template
   renderMinijinja =
     {
       template, # Path. File to use as template
       data, # (Nested) attrset. Data to fill in the template
       strict ? true, # Fail if the template mentions variables which aren't present in 'data'
+      tools ? [ ], # Packages to make available to `shell(...)` calls in the template
     }:
     with pkgs.lib;
-    pkgs.runCommandLocal (baseNameOf template) { } ''
-      ${getExe pkgs.minijinja} ${optionalString strict "--strict"} ${template} ${toJSON data} --format json --output $out
-    '';
+    pkgs.runCommandLocal (baseNameOf template)
+      {
+        nativeBuildInputs = tools;
+      }
+      ''
+        ${getExe minijinjaTemplater} ${optionalString strict "--strict"} --output $out ${template} ${toJSON data}
+      '';
 
   # Format a (nested) Nix attrset to a JSON, TOML, YAML or XML file.
   # Forces local build and disallows remote substituters so no time is spent querying

@@ -82,12 +82,14 @@ This recursively walks the directory tree and creates a new derivation with only
 
 Renders a Minijinja template with provided data:
 
-- Takes an attrset with: `{ template, data, strict ? true }`
+- Takes an attrset with: `{ template, data, strict ? true, tools ? [] }`
   - `template`: Path to the template file
   - `data`: Nested attrset of data to fill in the template
   - `strict`: (optional, default true) Fail if template references missing variables
+  - `tools`: (optional, default `[]`) Packages added to the build environment, so `shell(...)` can call them
 - Returns a derivation containing the rendered output
 - **Automatically marks the intermediate JSON data file as non-substitutable**
+- Uses `packages/minijinja-templater`, a small Minijinja renderer that adds a `shell` template function
 
 ### Example Usage
 
@@ -102,6 +104,32 @@ docs = riglib.writeFileTree {
   };
 };
 ```
+
+### `shell` template function
+
+Inside a template, `{{ shell("command") }}` runs the command through `sh -c` and inserts its stdout:
+
+````jinja
+## `mytool --help`
+
+```text
+{{ shell("mytool --help") }}
+```
+````
+
+- Output has its trailing newlines stripped, like in shell command substitution
+- Rendering fails if the command exits with a non-zero status; the error includes its stderr
+- Commands run in the derivation's build environment; pass the tool via `tools` so it is on `PATH`:
+
+```nix
+riglib.renderMinijinja {
+  template = ./SKILL.md.jinja;
+  data = { };
+  tools = [ pkgs.mytool ];
+};
+```
+
+This is notably useful to include the documentation of tools directly in a riglet.
 
 ## riglib.alwaysLocal
 

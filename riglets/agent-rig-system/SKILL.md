@@ -167,6 +167,7 @@ See `references/riglib-utilities.md` for details on helper functions available v
 
 - **riglib.writeFileTree** - Convert nested attrsets to directory trees
 - **riglib.useScriptFolder** - Convert folder of scripts into wrapped tool packages
+- **riglib.renderMinijinja** - Render a Minijinja template, with a `shell` function to inline command output (e.g. a tool's `--help` page)
 
 `riglib` is defined in `{{repoRoot}}/lib/mkRiglib.nix`
 
