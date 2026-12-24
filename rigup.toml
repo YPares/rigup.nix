@@ -84,14 +84,10 @@ playfulness = "exceptional"
 alignment = { lawfulness = "chaotic", goodness = "neutral" }
 obedience = "liberal"
 
-# Like the above, but with cursor integration
+# Like the above, but with Cursor IDE integration
 [rigs.example-rig-cursor]
 extends.self = "example-rig"
 riglets.self = ["cursor"]
-config.models.default.modelId = "opus-4.5"
-# config.cursor.justSetupProject = true
-# If true, the entrypoiny will not start cursor-agent:
-# it will only setup the .cursor/ folder in the CWD, to be used by Cursor IDE.
 
 [rigs.example-rig-cursor.config.agent.personality]
 inspiration = "Sauron"

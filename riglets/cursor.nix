@@ -1,8 +1,6 @@
 self:
 {
   pkgs,
-  system,
-  config,
   riglib,
   ...
 }:
@@ -10,40 +8,9 @@ let
   inherit (pkgs) lib;
 in
 {
-  imports = [ self.riglets.models ];
-
-  options.cursor = {
-    # To setup a project to use with Cursor IDE
-    justSetupProject = lib.mkEnableOption "only setting up .cursor/ in CWD, without running cursor-agent";
-
-    # Exposed because it _needs_ to be present so cursor-agent considers the config to be valid
-    editor.vimMode = lib.mkEnableOption "vim mode for cursor-agent";
-  };
-
   config.entrypoint =
     rig:
     let
-      cliConfigJson = riglib.toJSON {
-        # https://cursor.com/docs/cli/reference/configuration#required-fields
-        inherit (config.cursor) editor;
-        version = 1;
-        permissions.allow =
-          # Grant read access to rig documentation and config
-          [
-            "Read(${rig.docRoot}/**)" # All documentation files
-            "Read(${rig.configRoot}/**)" # All config files
-            "Read(${rig.toolRoot}/**)" # Tool files (for inspecting share/, lib/, etc.)
-          ]
-          ++ map (cmd: "Shell(${cmd})") rig.allExeNames; # Allow executing all rig tools
-
-        # Add deny rules for specific tool subcommands
-        permissions.deny = lib.flatten (
-          lib.mapAttrsToList (
-            tool: patterns: map (pattern: "Shell(${tool} ${pattern})") patterns
-          ) rig.denyRules
-        );
-      };
-
       # MCP servers configuration
       mcpConfigJson = riglib.toJSON {
         mcpServers = lib.mapAttrs (
@@ -61,11 +28,9 @@ in
             // lib.optionalAttrs (def.headers != { }) { inherit (def) headers; }
         ) rig.mcpServers;
       };
-
-      scriptName = if config.cursor.justSetupProject then "cursor-setup" else "cursor-agent";
     in
     # Return a folder derivation with bin/ subfolder
-    pkgs.writeShellScriptBin scriptName ''
+    pkgs.writeShellScriptBin "cursor-setup" ''
       set -euo pipefail
 
       info() {
@@ -106,22 +71,9 @@ in
 
       mkdir -p "$CURSOR_CONFIG_DIR/rules"
 
-      ${
-        if config.cursor.justSetupProject then
-          ''
-            cp-if-ignored "${pkgs.writeText "rig-activate.sh" ''
-              export PATH="${rig.toolRoot}/bin:$PATH"
-            ''}" "$CURSOR_CONFIG_DIR/rig-activate.sh"
-          ''
-        else
-          ''
-            export PATH="${rig.toolRoot}/bin:$PATH"
-            export RIG_DOCS="${rig.docRoot}"
-            cp-if-ignored "${cliConfigJson}" "$CURSOR_CONFIG_DIR/cli-config.json"
-          ''
-      }
-
-      export RIG_MANIFEST="$CURSOR_CONFIG_DIR/rules/rig-manifest.mdc"
+      cp-if-ignored "${pkgs.writeText "rig-activate.sh" ''
+        export PATH="${rig.toolRoot}/bin:$PATH"
+      ''}" "$CURSOR_CONFIG_DIR/rig-activate.sh"
 
       cp-if-ignored "${mcpConfigJson}" "$CURSOR_CONFIG_DIR/mcp.json"
 
@@ -149,48 +101,24 @@ in
 
         ${
           builtins.readFile (
-            rig.manifest.override (
-              {
-                manifestFileName = "rig-manifest.mdc";
-              }
-              // (
-                if config.cursor.justSetupProject then
-                  {
-                    shownActivationScript = ".cursor/rig-activate.sh";
-                  }
-                else
-                  {
-                    shownDocRoot = "$RIG_DOCS";
-                  }
-              )
-            )
+            rig.manifest.override {
+              manifestFileName = "rig-manifest.mdc";
+              shownActivationScript = ".cursor/rig-activate.sh";
+            }
           )
         }        
-      ''}" "$RIG_MANIFEST"
+      ''}" "$CURSOR_CONFIG_DIR/rules/rig-manifest.mdc"
 
-      ${
-        if config.cursor.justSetupProject then
-          ''
-            info "Project set up for use with Cursor"
-          ''
-        else
-          ''
-            ${lib.getExe self.inputs.llm-agents.packages.${system}.cursor-agent} ${
-              lib.optionalString (
-                config.models.default.modelId != null
-              ) "--model ${lib.escapeShellArg config.models.default.modelId}"
-            } "$@"
-          ''
-      }
+      info "Project set up for use with Cursor"
     '';
 
   config.riglets.cursor = {
     meta = {
-      description = "Set up project for use with cursor, and optionally launch cursor-agent";
+      description = "Set up a project for use with Cursor IDE";
       intent = "base";
       disclosure = "none";
       status = "stable";
-      version = "0.1.0";
+      version = "0.2.0";
     };
   };
 }

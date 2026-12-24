@@ -20,10 +20,12 @@ The `opencode` riglet provides integration with OpenCode.
 Rig's configuration is generated and passed to OpenCode via env vars, and adds up to user's and project's pre-existing configuration.
 All features of the riglet schema are supported.
 
-### Cursor IDE & `cursor-agent`
+### Cursor IDE
 
-The `cursor` riglet provides integration with Cursor IDE and `cursor-agent`.
+The `cursor` riglet sets up a project for use with Cursor IDE.
 It works by writing to the `.cursor/` folder of the user's project, as Cursor has no CLI flags or env vars that can be used to feed it external config.
+This is a setup-only riglet (no launch wrapper) - after running `rigup run .#rig`, users open their project with Cursor IDE as usual.
+The legacy `cursor-agent` CLI is now Grok Build (`grok`), which does not read the same `.cursor/` permission config, so launching it is out of scope for this riglet.
 Most features of the riglet schema are supported.
 
 ### `copilot-cli`

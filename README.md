@@ -448,7 +448,7 @@ But this enables riglets to perform things that Skills just cannot do:
   - OpenCode
   - Pi (no MCP and deny rules support)
   - VSCode with Copilot
-  - Cursor & `cursor-agent`
+  - Cursor IDE
   - `copilot-cli` (although `copilot-cli` does not allow custom prompt commands, and MCP servers can only be set in user's config for now)
   - ...and possibly others to come (PRs are welcome!)
 - **Configure more than just Skills:** Harnesses that support it will be fed config for:
