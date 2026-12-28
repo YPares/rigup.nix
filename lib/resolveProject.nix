@@ -6,19 +6,21 @@ flake:
 # Arguments:
 #   - projectUri: a URI indentifying your project, to be used in error messages
 #   - inputs: flake inputs attrset (must include self and nixpkgs)
-#   - systems: list of systems to generate rigs for (e.g., ["x86_64-linux"])
+#   - systems: list of systems to generate rigs for (e.g., ["x86_64-linux"]) [*]
+#   - nixpkgs.{config,overlays,...}: to be passed when instantiating nixpkgs [*]
 #   - rigletsDir: directory where to look for riglets
 #   - tomlConfigs: path to rigup.toml(s) files
 #   - checkRiglets: if true, a singleton rig for each riglet will be built as part of checks.${system}
 #   - checkRigs: if true, all rigs' derivations will be included into checks.${system}
-#   - instantiateNixpkgs: a function that resolves the pkgs to use, given a system (e.g. to apply overrides).
-#       This pkgs instance will be shared by all the rigs defined in the project
+#
+# [*] These follow the convention established by blueprint.
 #
 # Returns: { riglets = {...}; rigs.<system>.<rig> = {...}; [ checks.<system>."<rig>-{home,shell}" = <derivation> ] }
 {
   projectUri,
   inputs,
   systems ? inputs.nixpkgs.lib.systems.flakeExposed,
+  nixpkgs ? { }, # options for `import inputs.nixpkgs { ... }`
   rigletsDir ? "${inputs.self}/riglets",
   tomlConfigs ? [
     "${inputs.self}/rigup.toml"
@@ -26,10 +28,11 @@ flake:
   ],
   checkRiglets ? false,
   checkRigs ? false,
-  instantiateNixpkgs ? (nixpkgs: system: import nixpkgs { inherit system; }),
 }:
 with inputs.nixpkgs.lib;
 let
+  instantiateNixpkgs = system: import inputs.nixpkgs (nixpkgs // { inherit system; });
+
   # Enhance inputs with claudeMarketplace attributes where marketplace.json exists
   enhancedInputsBase = mapAttrs (
     _name: input:
@@ -140,7 +143,7 @@ let
   tomlContentsToRig =
     system: rigName: rigDef:
     let
-      pkgs = instantiateNixpkgs inputs.nixpkgs system;
+      pkgs = instantiateNixpkgs system;
       rigDefError =
         msg:
         "${projectUri}/${tryRmStorePrefix rigDef.source}::[rigs.${rigName}] ${msg}\n(source: ${rigDef.source})";
@@ -234,7 +237,7 @@ let
           flake.lib.buildRig {
             inherit name;
             modules = [ riglet ];
-            pkgs = instantiateNixpkgs inputs.nixpkgs system;
+            pkgs = instantiateNixpkgs system;
           }
         )
       ) riglets
