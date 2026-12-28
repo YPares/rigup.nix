@@ -5,17 +5,17 @@ flake:
 #
 # Arguments:
 #   - projectUri: a URI indentifying your project, to be used in error messages
-#   - inputs: flake inputs attrset (must include self and nixpkgs)
-#   - systems: list of systems to generate rigs for (e.g., ["x86_64-linux"]) [*]
-#   - nixpkgs.{config,overlays,...}: to be passed when instantiating nixpkgs [*]
+#   - inputs: flake inputs attrset. **MUST include self and nixpkgs**
+#   - systems: list of systems to generate rigs for (e.g., ["x86_64-linux"]) [1]
+#   - nixpkgs.{config,overlays,...}: to be passed when instantiating nixpkgs [1]
 #   - rigletsDir: directory where to look for riglets
 #   - tomlConfigs: path to rigup.toml(s) files
 #   - checkRiglets: if true, a singleton rig for each riglet will be built as part of checks.${system}
 #   - checkRigs: if true, all rigs' derivations will be included into checks.${system}
 #
-# [*] These follow the convention established by blueprint.
-#
 # Returns: { riglets = {...}; rigs.<system>.<rig> = {...}; [ checks.<system>."<rig>-{home,shell}" = <derivation> ] }
+#
+# [1] These follow the convention established by blueprint.
 {
   projectUri,
   inputs,
