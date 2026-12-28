@@ -11,6 +11,8 @@ flake:
 #   - tomlConfigs: path to rigup.toml(s) files
 #   - checkRiglets: if true, a singleton rig for each riglet will be built as part of checks.${system}
 #   - checkRigs: if true, all rigs' derivations will be included into checks.${system}
+#   - instantiateNixpkgs: a function that resolves the pkgs to use, given a system (e.g. to apply overrides).
+#       This pkgs instance will be shared by all the rigs defined in the project
 #
 # Returns: { riglets = {...}; rigs.<system>.<rig> = {...}; [ checks.<system>."<rig>-{home,shell}" = <derivation> ] }
 {
@@ -24,6 +26,7 @@ flake:
   ],
   checkRiglets ? false,
   checkRigs ? false,
+  instantiateNixpkgs ? (nixpkgs: system: import nixpkgs { inherit system; }),
 }:
 with inputs.nixpkgs.lib;
 let
@@ -137,7 +140,7 @@ let
   tomlContentsToRig =
     system: rigName: rigDef:
     let
-      pkgs = import inputs.nixpkgs { inherit system; };
+      pkgs = instantiateNixpkgs inputs.nixpkgs system;
       rigDefError =
         msg:
         "${projectUri}/${tryRmStorePrefix rigDef.source}::[rigs.${rigName}] ${msg}\n(source: ${rigDef.source})";
@@ -231,7 +234,7 @@ let
           flake.lib.buildRig {
             inherit name;
             modules = [ riglet ];
-            pkgs = import inputs.nixpkgs { inherit system; };
+            pkgs = instantiateNixpkgs inputs.nixpkgs system;
           }
         )
       ) riglets
