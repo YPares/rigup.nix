@@ -2,7 +2,7 @@
 
 When defining a riglet's `meta` section, you can specify several fields to describe its purpose, maturity, and visibility.
 
-Most of these metadata elements are NOT meant to be overriden by end users when building their rig, EXCEPT for `meta.disclosure`.
+Most of these metadata elements are NOT meant to be overridden by end users when building their rig, EXCEPT for `meta.disclosure`.
 
 ## meta.intent
 

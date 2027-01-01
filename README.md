@@ -112,7 +112,7 @@ The default template includes some example riglets and shows how `rigup` support
 
 ### Alternative: Use `devenv`
 
-If your project uses [`devenv`](https://devenv.sh) instead of Nix flakes, an experimental integration of `rigup` is available, using this repo directy as a devenv module you can import in your project. Follow the [example here](https://github.com/YPares/rigup-devenv-demo).
+If your project uses [`devenv`](https://devenv.sh) instead of Nix flakes, an experimental integration of `rigup` is available, using this repo directly as a devenv module you can import in your project. Follow the [example here](https://github.com/YPares/rigup-devenv-demo).
 
 IMPORTANT: The `rigup` CLI tool **only** deals with flake-based projects, and the rest of this documentation is written assuming a flake-base project, but everything regarding how to declare rigs and riglets remains applicable. Only the way to start up rigs changes.
 
@@ -348,7 +348,7 @@ rigup build ".#default"
 rigup shell ".#default"
 ```
 
-_NOTE: Just like `nix build` and `nix develop` target the `"default"` package or devShell when called without extra args, so do `rigup build` or `rigup shell` by targetting the rig named `"default"`_
+_NOTE: Just like `nix build` and `nix develop` target the `"default"` package or devShell when called without extra args, so do `rigup build` or `rigup shell` by targeting the rig named `"default"`_
 
 The riglets listed in your `rigup.toml` **must** match your flake inputs and what exists in your project. As a general case:
 
